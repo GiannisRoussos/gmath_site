@@ -147,6 +147,7 @@ h1 {
     display: flex;
     gap: 15px;
     justify-content: center;
+    flex-wrap: wrap;
 }
 
 .btn {
@@ -438,7 +439,6 @@ footer { padding: 60px 0; border-top: 1px solid var(--border-color); }
     .form-row { grid-template-columns: 1fr; }
     .grid-2 { grid-template-columns: 1fr; }
 }
-
 
 /* Εορταστικό χιόνι & κουμπί Let It Snow */
 #snow-canvas {
