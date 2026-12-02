@@ -6,16 +6,6 @@
     <title>GMATH - Μαθηματικά με στυλ</title>
     <meta name="description" content="Εκπαιδευτική πλατφόρμα με σημειώσεις, βίντεο και υλικό για Μαθηματικά και ΑΕΠΠ Γ' Λυκείου.">
     <link rel="stylesheet" href="style.css">
-    <style>
-        #snow-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 40;
-        }
-    </style>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
     <!-- Font Awesome for Icons -->
@@ -47,9 +37,18 @@
             <span class="badge">ΕΚΠΑΙΔΕΥΤΙΚΟ ΥΛΙΚΟ Γ' ΛΥΚΕΙΟΥ & ΓΥΜΝΑΣΙΟΥ</span>
             <h1>GMATH</h1>
             <p class="subtitle">Μαθηματικά με στυλ – σημειώσεις, βίντεο, μαθημαγικά</p>
-            <div class="hero-btns">
+            <div class="hero-btns" style="flex-wrap: wrap;">
                 <a href="#notes" class="btn btn-primary">Δες το Υλικό <i class="fas fa-arrow-right"></i></a>
                 <a href="#videos" class="btn btn-secondary">Βίντεο Μαθημάτων</a>
+                <button type="button" id="snow-toggle-btn" class="snow-toggle-btn active" aria-pressed="true">
+                    <svg class="santa-hat-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M4 16C5.5 9.5 10.2 5 15.5 5C18.5 5 20.2 7.2 20.5 10.5L4 16Z" fill="#ef4444"/>
+                        <path d="M19.8 9.2C21.3 9.2 22.3 10.3 22.3 11.6C22.3 12.8 21.3 13.8 20.1 13.8C19.1 13.8 18.4 13.1 18.3 12.2" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
+                        <rect x="3" y="15" width="17" height="4" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                        <circle cx="20.4" cy="11.5" r="2.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                    </svg>
+                    <span>Let It Snow</span>
+                </button>
             </div>
         </div>
         <div class="math-symbol s1">∫</div>
@@ -190,9 +189,13 @@
     <script>
         (function () {
             const canvas = document.getElementById('snow-canvas');
+            const toggleBtn = document.getElementById('snow-toggle-btn');
             if (!canvas) return;
+
             const ctx = canvas.getContext('2d');
             let flakes = [];
+            let snowEnabled = true;
+            let animId = null;
 
             function resize() {
                 canvas.width = window.innerWidth;
@@ -204,7 +207,7 @@
                 flakes = Array.from({ length: count }, () => ({
                     x: Math.random() * canvas.width,
                     y: Math.random() * canvas.height,
-                   r: Math.random() * 2.5 + 1.8,
+                    r: Math.random() * 2.5 + 1.8,
                     vy: Math.random() * 0.75 + 0.35,
                     vx: (Math.random() - 0.5) * 0.4,
                     alpha: Math.random() * 0.35 + 0.45,
@@ -212,7 +215,7 @@
                 }));
             }
 
-            function step() {
+            function drawFlakes() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 for (const f of flakes) {
                     f.angle += 0.012;
@@ -226,15 +229,57 @@
                     if (f.x > canvas.width) f.x = 0;
                     if (f.x < 0) f.x = canvas.width;
 
-                   ctx.beginPath();
-                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(148, 185, 230, ${f.alpha})`;
-                ctx.fill();
-                ctx.lineWidth = 0.8;
-                ctx.strokeStyle = `rgba(255, 255, 255, 0.95)`;
-                ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(148, 185, 230, ${f.alpha})`;
+                    ctx.fill();
+                    ctx.lineWidth = 0.8;
+                    ctx.strokeStyle = `rgba(255, 255, 255, 0.95)`;
+                    ctx.stroke();
                 }
-                requestAnimationFrame(step);
+            }
+
+            function loop() {
+                if (!snowEnabled) {
+                    animId = null;
+                    return;
+                }
+                drawFlakes();
+                animId = requestAnimationFrame(loop);
+            }
+
+            function startSnow() {
+                snowEnabled = true;
+                if (toggleBtn) {
+                    toggleBtn.classList.add('active');
+                    toggleBtn.setAttribute('aria-pressed', 'true');
+                }
+                if (!animId) {
+                    loop();
+                }
+            }
+
+            function stopSnow() {
+                snowEnabled = false;
+                if (toggleBtn) {
+                    toggleBtn.classList.remove('active');
+                    toggleBtn.setAttribute('aria-pressed', 'false');
+                }
+                if (animId) {
+                    cancelAnimationFrame(animId);
+                    animId = null;
+                }
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    if (snowEnabled) {
+                        stopSnow();
+                    } else {
+                        startSnow();
+                    }
+                });
             }
 
             window.addEventListener('resize', () => {
@@ -244,9 +289,9 @@
 
             resize();
             initFlakes();
-            step();
+            startSnow();
         })();
     </script>
-    
+
 </body>
 </html>
